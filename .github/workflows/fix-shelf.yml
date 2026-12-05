@@ -18,11 +18,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK
         run: |
-          sdkmanager "platforms;android-37" "ndk;30.0.16248370" "cmake;3.31.6"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platforms;android-37" "ndk;30.0.16248370" "cmake;3.31.6"
 
       - name: Build APK without R8
         working-directory: android
@@ -34,3 +34,4 @@ jobs:
         with:
           name: Shelf-Fixed
           path: android/app/build/outputs/apk/update/debug/*.apk
+          if-no-files-found: error
