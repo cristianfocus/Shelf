@@ -18,10 +18,18 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Patch Android SDK
+      - name: Patch SDK
         run: |
           sed -i 's/release(37)/release(36)/g' android/app/build.gradle.kts
           sed -i 's/targetSdk = 37/targetSdk = 36/g' android/app/build.gradle.kts
+
+      - name: Prepare catalogue
+        run: |
+          mkdir -p "$RUNNER_TEMP/catalogue"
+          curl -fL --retry 3 \
+            https://github.com/tn3w/Shelf/releases/download/catalogue-2026-12-03-1/manifest.json \
+            -o "$RUNNER_TEMP/catalogue/manifest.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["format"] == 2' "$RUNNER_TEMP/catalogue/manifest.json"
 
       - name: Install Android SDK
         run: |
@@ -33,7 +41,9 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleUpdateDebug --no-daemon
+          ./gradlew :app:assembleUpdateDebug \
+            -PlocalCatalogue="$RUNNER_TEMP/catalogue" \
+            --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
